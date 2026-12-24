@@ -1,0 +1,8 @@
+name: caller-local
+on: push
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  use-local:
+    uses: ./.github/workflows/trusted.yml
