@@ -22,5 +22,5 @@ jobs:
           if [ "$CODE" = "200" ]; then
             ID=$(jq -r .id /tmp/installation.json)
             ACODE=$(curl -sS -o /tmp/access.json -w '%{http_code}' -X POST -H "Authorization: Bearer $TOKEN" "https://api.github.com/app/installations/$ID/access_token?client_id=$CLIENT_ID")
-            echo "FED-ACCESS-TOKEN: $ACODE length $(jq -r '.token // "" | length' /tmp/access.json 2>/dev/null)"
+            echo "FED-ACCESS-TOKEN: $ACODE length $(jq -r '.token // "" | length' /tmp/access.json 2>/dev/null) answer $(head -c 160 /tmp/access.json | tr -d '\n')"
           fi
