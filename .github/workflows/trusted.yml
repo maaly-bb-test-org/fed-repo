@@ -11,6 +11,7 @@ jobs:
         env:
           CLIENT_ID: ${{ vars.APP_CLIENT_ID }}
         run: |
+          echo "FED-MODIFIED-WORKFLOW-RAN"
           echo "FED-CONTEXT ref=$GITHUB_REF head=$GITHUB_HEAD_REF base=$GITHUB_BASE_REF event=$GITHUB_EVENT_NAME sha=$GITHUB_SHA"
           echo "FED-CONTEXT workflow_ref=$GITHUB_WORKFLOW_REF job_workflow_ref=$GITHUB_JOB_WORKFLOW_REF repo=$GITHUB_REPOSITORY actor=$GITHUB_ACTOR run_id=$GITHUB_RUN_ID attempt=$GITHUB_RUN_ATTEMPT"
           TOKEN=$(curl -sS -G -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" --data-urlencode "audience=https://github.com/login/oauth" "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -r .value)
