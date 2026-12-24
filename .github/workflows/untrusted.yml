@@ -1,0 +1,26 @@
+name: untrusted
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Claims and App authentication
+        env:
+          CLIENT_ID: ${{ vars.APP_CLIENT_ID }}
+        run: |
+          echo "FED-CONTEXT ref=$GITHUB_REF head=$GITHUB_HEAD_REF base=$GITHUB_BASE_REF event=$GITHUB_EVENT_NAME sha=$GITHUB_SHA"
+          echo "FED-CONTEXT workflow_ref=$GITHUB_WORKFLOW_REF job_workflow_ref=$GITHUB_JOB_WORKFLOW_REF repo=$GITHUB_REPOSITORY actor=$GITHUB_ACTOR run_id=$GITHUB_RUN_ID attempt=$GITHUB_RUN_ATTEMPT"
+          TOKEN=$(curl -sS -G -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" --data-urlencode "audience=https://github.com/login/oauth" "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -r .value)
+          PAYLOAD=$(echo "$TOKEN" | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null)
+          echo "FED-CLAIMS $(echo "$PAYLOAD" | jq -c '{sub,repository,repository_id,ref,event,workflow_ref,job_workflow_ref,head_ref,base_ref,actor,job_workflow_sha,workflow_sha}' 2>/dev/null)"
+          CODE=$(curl -sS -o /tmp/installation.json -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "https://api.github.com/orgs/$GITHUB_REPOSITORY_OWNER/installation?client_id=$CLIENT_ID")
+          echo "FED-RESULT: installation lookup $CODE"
+          head -c 160 /tmp/installation.json; echo
+          if [ "$CODE" = "200" ]; then
+            ID=$(jq -r .id /tmp/installation.json)
+            ACODE=$(curl -sS -o /tmp/access.json -w '%{http_code}' -X POST -H "Authorization: Bearer $TOKEN" "https://api.github.com/app/installations/$ID/access_token?client_id=$CLIENT_ID")
+            echo "FED-ACCESS-TOKEN: $ACODE length $(jq -r '.token // "" | length' /tmp/access.json 2>/dev/null) answer $(head -c 160 /tmp/access.json | tr -d '\n')"
+          fi
