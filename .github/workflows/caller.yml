@@ -1,0 +1,8 @@
+name: caller
+on: push
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  call:
+    uses: maaly-bb-test-org/fed-repo/.github/workflows/trusted.yml@main
