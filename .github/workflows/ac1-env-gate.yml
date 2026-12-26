@@ -1,9 +1,0 @@
-name: ac1-env-gate
-on:
-  workflow_dispatch:
-jobs:
-  gate:
-    runs-on: ubuntu-latest
-    environment: ac1-prod-locked
-    steps:
-      - run: echo "or1 gate"
